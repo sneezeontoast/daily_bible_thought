@@ -1,6 +1,6 @@
 {
-    "name": "devotional_watch",
-    "short_name": "devotional_watch",
+    "name": "com.tth.daily_bible_devotional",
+    "short_name": "com.tth.daily_bible_devotional",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

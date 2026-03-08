@@ -1,4 +1,4 @@
-package com.example.devotional_watch
+package com.tth.daily_bible_devotional
 
 import io.flutter.embedding.android.FlutterActivity
 

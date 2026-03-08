@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	package="com.mjohnsullivan.flutterwear.wear"
+	>
+
+	<!-- Makes this app work standalone without a mobile companion app -->
+	<application>
+		
+	</application>
+
+	<!-- Flags the app as a Wear app -->
+	
+
+	<!-- Required for ambient mode support -->
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+
+</manifest>

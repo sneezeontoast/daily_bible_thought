@@ -1,4 +1,4 @@
-# devotional_watch
+# com.tth.daily_bible_devotional
 
 A new Flutter project.
 
