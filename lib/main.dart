@@ -10,6 +10,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wear/wear.dart';
 
+
+
+
 Future<int> getCurrentIndex() async {
   // Index is based on calendar days since the base date.
   // If 2026-02-08 is index 1, then 2026-02-07 is index 0.
@@ -51,7 +54,9 @@ Future<List<DataModel>> fetchNextFour() async {
   // Check network connectivity
   final connectivityResult = await Connectivity().checkConnectivity();
   final hasConnection = connectivityResult.any(
-    (result) => result == ConnectivityResult.wifi || result == ConnectivityResult.mobile,
+    (result) =>
+        result == ConnectivityResult.wifi ||
+        result == ConnectivityResult.mobile,
   );
 
   List<DataModel> combinedItems = [];
@@ -141,6 +146,44 @@ class _MyHomePageState extends State<MyHomePage> {
   String? loadError;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
+  void askToDownload() {
+    var stopWatch = Stopwatch()..start();
+    while (stopWatch.elapsedMilliseconds < 5000) {}
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.deepOrange.shade100,
+          child: Column(
+            children: [
+              Text("Want to install?"),
+              Text(
+                "In order to have a more seamless and accessible interface you may want to install This app.",
+              ),
+              Row(
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text("Ok"),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+
+                    },
+                    child: Text("Install"),
+                  ),
+                ],
+              ),
+              Text("On desktop?"),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   bool _needsScroll({
     required String text,
     required TextStyle style,
@@ -203,6 +246,9 @@ class _MyHomePageState extends State<MyHomePage> {
         getTodaysDevotional();
       }
     });
+    // if (kReleaseMode) {
+    //   askToDownload();
+    // }
   }
 
   @override
