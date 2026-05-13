@@ -146,43 +146,6 @@ class _MyHomePageState extends State<MyHomePage> {
   String? loadError;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
-  void askToDownload() {
-    var stopWatch = Stopwatch()..start();
-    while (stopWatch.elapsedMilliseconds < 5000) {}
-    showDialog(
-      context: context,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.deepOrange.shade100,
-          child: Column(
-            children: [
-              Text("Want to install?"),
-              Text(
-                "In order to have a more seamless and accessible interface you may want to install This app.",
-              ),
-              Row(
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text("Ok"),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-
-                    },
-                    child: Text("Install"),
-                  ),
-                ],
-              ),
-              Text("On desktop?"),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   bool _needsScroll({
     required String text,
