@@ -1,0 +1,15 @@
+output: dist/
+
+releases:
+  - name: linux
+    jobs:
+      - name: appimage
+        package:
+          platform: linux
+          target: appimage
+
+          app_name: devotional_watch
+          app_version: 1.0.0+1
+
+          description: "Daily Devotional App"
+          icon: assets/logo.png

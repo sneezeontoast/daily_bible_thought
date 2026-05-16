@@ -34,5 +34,49 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function showPopup() {
+      const popup = document.getElementById("installPopup");
+
+      if (popup) {
+        popup.style.display = "flex";
+      }
+    }
+
+    function closePopup() {
+      const popup = document.getElementById("installPopup");
+
+      if (popup) {
+        popup.style.display = "none";
+      }
+    }
+
+    async function installApp() {
+
+      if (!deferredPrompt) {
+        showPopup();
+        return;
+      }
+
+      deferredPrompt.prompt();
+
+      const result = await deferredPrompt.userChoice;
+
+      if (result.outcome !== "accepted") {
+        showPopup();
+      }
+
+      deferredPrompt = null;
+    }
+
+    window.installApp = installApp;
+  </script>
 </body>
 </html>
