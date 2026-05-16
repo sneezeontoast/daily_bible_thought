@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Devotional Watch
+GenericName=Devotional Watch
+Exec=LD_LIBRARY_PATH=usr/lib devotional_watch %u
+Icon=devotional_watch
+Type=Application
+StartupNotify=false
+Categories=Utility
+

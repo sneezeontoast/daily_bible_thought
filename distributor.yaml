@@ -1,0 +1,8 @@
+output: dist/
+releases:
+  - name: release
+    setup_configs:
+      windows:
+        installers: [exe]
+      linux:
+        installers: [appimage]

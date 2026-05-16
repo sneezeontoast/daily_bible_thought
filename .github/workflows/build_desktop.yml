@@ -1,0 +1,70 @@
+name: Build Desktop Apps
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+          - os: ubuntu-latest
+            platform: linux
+
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Linux Dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev libgcrypt20-dev
+      
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Desktop Support
+        run: |
+          flutter config --enable-windows-desktop
+          flutter config --enable-linux-desktop
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Build Windows
+        if: matrix.platform == 'windows'
+        run: flutter build windows --release
+
+      - name: Build Linux
+        if: matrix.platform == 'linux'
+        run: flutter build linux --release
+
+      - name: Package Linux AppImage
+        if: matrix.platform == 'linux'
+        run: |
+          # Install appimagetool
+          sudo wget -O /usr/local/bin/appimagetool https://github.com/AppImage/AppImageKit/releases/download/13/appimagetool-x86_64.AppImage
+          sudo chmod +x /usr/local/bin/appimagetool
+          
+          # Basic AppDir structure (simplified)
+          mkdir -p build/linux/x64/release/bundle/AppDir
+          cp -r build/linux/x64/release/bundle/* build/linux/x64/release/bundle/AppDir/
+          
+          # Create AppImage (this requires a .desktop file and icon, 
+          # which usually requires more setup, but this is the general path)
+          # For a production app, using a tool like 'flutter_distributor' is recommended.
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-build
+          path: |
+            build/windows/x64/runner/Release/*.exe
+            build/linux/x64/release/bundle/

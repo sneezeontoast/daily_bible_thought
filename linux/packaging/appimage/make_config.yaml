@@ -1,0 +1,7 @@
+display_name: Devotional Watch
+generic_name: Devotional Watch
+executable_name: devotional_watch
+icon: assets/logo.png
+categories:
+  - Utility
+startup_wm_class: devotional_watch
