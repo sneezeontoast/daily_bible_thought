@@ -32,51 +32,111 @@
   <title>devotional_watch</title>
   <link rel="manifest" href="manifest.json">
 </head>
+<div id="installPopup" style="
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.45);
+  z-index:9999;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial,sans-serif;
+">
+
+  <div style="
+    background:white;
+    width:320px;
+    max-width:90%;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.2);
+  ">
+
+    <h3 style="margin-top:0; color:#c2410c;">
+      Installation problem
+    </h3>
+
+    <p style="font-size:14px; color:#444; line-height:1.5;">
+      There may be a problem with your browser or this device does not support app installation.
+    </p>
+
+    <div style="
+      margin-top:20px;
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+    ">
+
+      <button onclick="closePopup()" style="
+        padding:8px 14px;
+        border:none;
+        background:#ddd;
+        border-radius:6px;
+        cursor:pointer;
+      ">
+        OK
+      </button>
+
+      <button onclick="window.location.href='install-help.html'" style="
+        padding:8px 14px;
+        border:none;
+        background:#e65c00;
+        color:white;
+        border-radius:6px;
+        cursor:pointer;
+      ">
+        Fix
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  function showPopup() {
+    const popup = document.getElementById("installPopup");
+    if (popup) popup.style.display = "flex";
+  }
+
+  function closePopup() {
+    const popup = document.getElementById("installPopup");
+    if (popup) popup.style.display = "none";
+  }
+
+  async function installApp() {
+
+    if (!deferredPrompt) {
+      showPopup();
+      return;
+    }
+
+    deferredPrompt.prompt();
+
+    const result = await deferredPrompt.userChoice;
+
+    if (result.outcome !== 'accepted') {
+      showPopup();
+    }
+
+    deferredPrompt = null;
+  }
+
+  window.installApp = installApp;
+</script>
+
 <body>
   <script src="flutter_bootstrap.js" async></script>
-  <script>
-    let deferredPrompt = null;
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    function showPopup() {
-      const popup = document.getElementById("installPopup");
-
-      if (popup) {
-        popup.style.display = "flex";
-      }
-    }
-
-    function closePopup() {
-      const popup = document.getElementById("installPopup");
-
-      if (popup) {
-        popup.style.display = "none";
-      }
-    }
-
-    async function installApp() {
-
-      if (!deferredPrompt) {
-        showPopup();
-        return;
-      }
-
-      deferredPrompt.prompt();
-
-      const result = await deferredPrompt.userChoice;
-
-      if (result.outcome !== "accepted") {
-        showPopup();
-      }
-
-      deferredPrompt = null;
-    }
-
-    window.installApp = installApp;
-  </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:devotional_watch/data_model.dart';
+import 'package:devotional_watch/pwa_install.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -9,9 +10,6 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wear/wear.dart';
-
-
-
 
 Future<int> getCurrentIndex() async {
   // Index is based on calendar days since the base date.
@@ -126,7 +124,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Daily Bible Thought',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepOrange)),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+      ),
       home: const MyHomePage(),
     );
   }
@@ -146,39 +146,31 @@ class _MyHomePageState extends State<MyHomePage> {
   String? loadError;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
-  void askToDownload() {
-    var stopWatch = Stopwatch()..start();
-    while (stopWatch.elapsedMilliseconds < 5000) {}
+  Future<void> askToDownload() async {
+
+    if (!mounted) return;
     showDialog(
       context: context,
       builder: (context) {
-        return Dialog(
+        return AlertDialog(
           backgroundColor: Colors.deepOrange.shade100,
-          child: Column(
-            children: [
-              Text("Want to install?"),
-              Text(
-                "In order to have a more seamless and accessible interface you may want to install This app.",
-              ),
-              Row(
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text("Ok"),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-
-                    },
-                    child: Text("Install"),
-                  ),
-                ],
-              ),
-              Text("On desktop?"),
-            ],
+          title: const Text("Want to install?"),
+          content: const Text(
+            "In order to have a more seamless and accessible interface you may want to install this app.",
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Ok"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                triggerPwaInstall();
+                Navigator.pop(context);
+              },
+              child: const Text("Install"),
+            ),
+          ],
         );
       },
     );
@@ -234,6 +226,16 @@ class _MyHomePageState extends State<MyHomePage> {
     return (base * scale).clamp(min, max);
   }
 
+  void shouldDownload() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    if (prefs.getBool("showPopup") ?? true) {
+      prefs.setBool("showPopup", false);
+      await Future.delayed(const Duration(seconds: 4));
+      askToDownload();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -246,9 +248,9 @@ class _MyHomePageState extends State<MyHomePage> {
         getTodaysDevotional();
       }
     });
-    // if (kReleaseMode) {
-    //   askToDownload();
-    // }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      shouldDownload();
+    });
   }
 
   @override
@@ -271,6 +273,32 @@ class _MyHomePageState extends State<MyHomePage> {
             );
 
             return Scaffold(
+              drawer: Drawer(
+                child: ListView(
+                  padding: EdgeInsets.all(8.0),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        'Menu',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Divider(),
+                    ListTile(
+                      leading: Icon(Icons.download),
+                      title: Text('Install App'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        askToDownload();
+                      },
+                    ),
+                  ],
+                ),
+              ),
               body: GestureDetector(
                 onTap: () {
                   setState(() {
@@ -380,6 +408,20 @@ class _MyHomePageState extends State<MyHomePage> {
                             Icons.flip_camera_android_rounded,
                             color: Colors.white.withValues(alpha: 0.9),
                             size: 20,
+                          ),
+                        ),
+                        Positioned(
+                          left: safePad.left,
+                          bottom: safePad.bottom,
+                          child: IconButton(
+                            onPressed: () {
+                              Scaffold.of(context).openDrawer();
+                            },
+                            icon: Icon(
+                              Icons.menu,
+                              color: Colors.white.withValues(alpha: 0.9),
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
